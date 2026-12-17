@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Corpoelec Shield Logo">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F766E"/>
+      <stop offset="100%" stop-color="#064E3B"/>
+    </linearGradient>
+    <linearGradient id="boltGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <path d="M128 24 L212 58 V126 C212 178 176 216 128 234 C80 216 44 178 44 126 V58 Z"
+        fill="url(#shieldGrad)" stroke="#14B8A6" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M128 42 L196 70 V125 C196 168 166 200 128 215 C90 200 60 168 60 125 V70 Z"
+        fill="none" stroke="#99F6E4" stroke-opacity="0.35" stroke-width="3"/>
+  <polygon points="140,68 92,138 126,138 114,192 166,118 131,118"
+           fill="url(#boltGrad)" stroke="#064E3B" stroke-width="5" stroke-linejoin="round"/>
+</svg>

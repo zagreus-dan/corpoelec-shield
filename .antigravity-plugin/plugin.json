@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "corpoelec-shield",
+  "displayName": "Corpoelec Shield",
+  "version": "1.0.0",
+  "description": "Power-outage resilience triad (always-on rule, deterministic blackout doctor skill, and hybrid flash guardian subagent) for coding under unstable grids.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Run /corpoelec-shield recover to inspect this repo after a power cut",
+    "Create an atomic checkpoint before this refactor using /corpoelec-shield checkpoint",
+    "Prepare a clean /corpoelec-shield handoff before scheduled power rationing"
+  ],
+  "author": {
+    "name": "zagreus-dan",
+    "url": "https://github.com/zagreus-dan"
+  },
+  "homepage": "https://github.com/zagreus-dan/corpoelec-shield",
+  "repository": "https://github.com/zagreus-dan/corpoelec-shield",
+  "license": "MIT",
+  "keywords": [
+    "blackout",
+    "power-outage",
+    "resilience",
+    "git-recovery",
+    "checkpoint",
+    "venezuela",
+    "crash-safe"
+  ]
+}

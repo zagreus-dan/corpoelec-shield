@@ -1,0 +1,19 @@
+{
+  "name": "corpoelec-shield",
+  "version": "1.0.0",
+  "description": "Power-outage resilience triad (always-on protocol, deterministic blackout doctor skill, and hybrid recovery subagent) for unstable power grids.",
+  "author": {
+    "name": "zagreus-dan",
+    "url": "https://github.com/zagreus-dan"
+  },
+  "repository": "https://github.com/zagreus-dan/corpoelec-shield",
+  "license": "MIT",
+  "keywords": [
+    "blackout",
+    "power-outage",
+    "resilience",
+    "git-recovery",
+    "checkpoint",
+    "venezuela"
+  ]
+}
