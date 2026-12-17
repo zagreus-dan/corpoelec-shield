@@ -1,7 +1,7 @@
 <div align="center">
   <img src="./assets/logo.png" alt="Corpoelec Shield 16/32-bit Pixel Art Logo" width="144" height="144" />
   <h1>Corpoelec Shield</h1>
-  <p><strong>Tríada global anti-apagones (Rule + Skill + Subagente Híbrido) para programar con agentes de IA bajo redes eléctricas inestables.</strong></p>
+  <p><strong>Trifuerza global anti-apagones (Rule + Skill + Subagente Híbrido) para programar con agentes de IA bajo redes eléctricas inestables.</strong></p>
   <p><em>Global power-outage resilience triad (Rule + Skill + Hybrid Subagent) for AI-assisted coding on unstable electricity grids.</em></p>
   <p>
     <a href="#español">🇻🇪 Leer en Español</a> &nbsp;·&nbsp;
