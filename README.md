@@ -15,7 +15,7 @@
 ## 🇻🇪 Español
 
 ### Contexto: ¿Por qué existe este proyecto?
-Si desarrollas software desde **Venezuela**, conoces demasiado bien el escenario: estás en pleno *flow* trabajando con un agente de IA ya sea **Google Antigravity**, **Claude Code** (Si no te han baneado todavia_, **OpenAI Codex**, **Cursor** u **OpenCode**, el agente está editando varios archivos o ejecutando una migración, y de golpe llega un **bajón de voltaje** o un **corte eléctrico imprevisto de 4 a 6 horas**.
+Si desarrollas software desde **Venezuela**, conoces demasiado bien el escenario: estás en pleno *flow* trabajando con un agente de IA ya sea **Google Antigravity**, **Claude Code** (Si no te han baneado todavia), **OpenAI Codex**, **Cursor** u **OpenCode**, el agente está editando varios archivos o ejecutando una migración, y de golpe llega un **bajón de voltaje** o un **corte eléctrico imprevisto de 4 a 6 horas**.
 
 Muchos devs venezolanos trabajamos en **PCs o mini PCs de escritorio o equipos sin UPS** (manteniendo solo el router/internet vivo con un MiniUPS). Cuando la electricidad se va sin avisar como es común en medio de una sesión agéntica, pasan tres cosas:
 1. **Pérdida total de contexto:** al volver la luz, la sesión anterior murió y terminas quemando tokens y tiempo tratando de reconstruir en qué archivo ibas.
