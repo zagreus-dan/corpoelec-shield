@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./assets/logo.svg" alt="Corpoelec Shield Logo" width="110" height="110" />
+  <img src="./assets/logo.png" alt="Corpoelec Shield 16/32-bit Pixel Art Logo" width="144" height="144" />
   <h1>Corpoelec Shield</h1>
   <p><strong>Tríada global anti-apagones (Rule + Skill + Subagente Híbrido) para programar con agentes de IA bajo redes eléctricas inestables.</strong></p>
   <p><em>Global power-outage resilience triad (Rule + Skill + Hybrid Subagent) for AI-assisted coding on unstable electricity grids.</em></p>
@@ -14,13 +14,25 @@
 <a id="español"></a>
 ## 🇻🇪 Español
 
-### ¿Qué problema resuelve?
-Si programas con **Google Antigravity**, **Claude Code**, **OpenAI Codex**, **Cursor** u **OpenCode** desde Venezuela (o cualquier país con cortes eléctricos imprevistos y sin UPS en tu PC de escritorio), un apagón a mitad de sesión suele causar tres desastres:
-1. **Pérdida de contexto de la IA:** al volver la luz, pierdes el hilo de lo que el agente estaba haciendo y gastas tokens reconstruyéndolo.
-2. **Corrupción silenciosa de Git o archivos:** `.git/index.lock` huérfanos, objetos de 0 bytes en `.git/objects/`, `package.json` truncados o `node_modules/.staging` a medias.
-3. **Refactors gigantes a mitad de camino:** ediciones masivas sin checkpoint dejan el proyecto roto e imposible de compilar.
+### Contexto: ¿Por qué existe este proyecto?
+Si desarrollas software desde **Venezuela**, conoces demasiado bien el escenario: estás en pleno *flow* trabajando con un agente de IA (**Google Antigravity**, **Claude Code**, **OpenAI Codex**, **Cursor** u **OpenCode**), el agente está editando varios archivos o ejecutando una migración, y de golpe llega un **bajón de voltaje** o un **corte eléctrico imprevisto de 4 a 6 horas**.
 
-**Corpoelec Shield** empaqueta toda su lógica y prompts en **inglés** (para ahorrar tokens y maximizar compatibilidad con cualquier LLM) en una tríada ultraligera con **0 dependencias externas** (solo Python 3 estándar):
+Muchos desarrolladores venezolanos trabajamos en **mini PCs de escritorio o equipos sin UPS** (manteniendo solo el router/internet vivo con un MiniUPS para poder seguir leyendo o estudiando desde el teléfono o la tablet). Cuando la electricidad se va sin avisar en medio de una sesión agéntica, pasan tres cosas:
+1. **Pérdida total de contexto:** al volver la luz, la sesión anterior murió y terminas quemando tokens y tiempo tratando de reconstruir en qué archivo ibas.
+2. **Corrupción silenciosa de Git y del proyecto:** archivos `.git/index.lock` huérfanos, objetos truncados a 0 bytes dentro de `.git/objects/`, `package.json` vacíos o `node_modules/.staging` rotos a mitad de un `npm install`.
+3. **Refactors gigantes a medias:** el agente modificó 12 archivos sin hacer un solo checkpoint y al encender el equipo nada compila.
+
+**Corpoelec Shield** nació exactamente para sobrevivir a esa realidad cotidiana y compartir una solución práctica con otros connacionales (y con cualquier desarrollador en Latinoamérica o el mundo que lidie con redes eléctricas inestables).
+
+> **Aviso Open Source y Disclaimer**
+> - **Proyecto abierto a la comunidad:** Este repositorio se publica bajo licencia **MIT** y **queda completamente abierto a correcciones, sugerencias, Issues y Pull Requests** (mejoras al detector, soporte para más IDEs/agentes, casos borde en Windows/Linux/macOS o nuevas recetas de recuperación). Si te salvó un proyecto o encontraste un fallo, ¡contribuye sin pena!
+> - **Aclaratoria de marca:** *Corpoelec Shield* es una iniciativa independiente y comunitaria de código abierto. **No está afiliada, respaldada ni vinculada oficialmente con CORPOELEC (Corporación Eléctrica Nacional)**. Tanto el nombre como el emblema retro en *pixel art* son un guiño humorístico y cultural a la experiencia diaria de programar en Venezuela.
+
+---
+
+### ¿Cómo funciona la tríada?
+
+Toda la lógica interna, reglas, prompts y scripts están escritos en **inglés conciso** (para minimizar consumo de tokens y maximizar la compatibilidad con cualquier LLM), con **0 dependencias externas** (solo Python 3 estándar):
 
 ```mermaid
 flowchart TD
@@ -95,7 +107,7 @@ El mismo instalador detecta y configura la ruta estándar de cada herramienta (s
   agy --agent corpoelec-guardian
   ```
 
-### Cómo desactivar o desinstalar el agente / plugin cuando no lo necesites
+### Cómo desactivar o desinstalar cuando no lo necesites
 - **Si instalaste vía plugin de Antigravity:**
   ```bash
   agy plugin disable corpoelec-shield   # desactiva todo sin borrar
@@ -103,7 +115,7 @@ El mismo instalador detecta y configura la ruta estándar de cada herramienta (s
   ```
 - **Si instalaste vía `install.ps1` / `install.sh` y solo quieres silenciar el subagente:**
   - Desde **Antigravity App/IDE:** *Customizations → Installed* y desactiva `corpoelec-guardian` (o `corpoelec-shield-protocol`).
-  - O crea/agrega en `~/.gemini/config/agents.json`:
+  - O agrega en `~/.gemini/config/agents.json`:
     ```json
     { "exclude": ["corpoelec-guardian"] }
     ```
@@ -118,12 +130,20 @@ El mismo instalador detecta y configura la ruta estándar de cada herramienta (s
 <a id="english"></a>
 ## 🇬🇧 English
 
-### Why Corpoelec Shield?
-Built for developers working with **Google Antigravity**, **Claude Code**, **OpenAI Codex**, **Cursor**, or **OpenCode** on unstable electricity grids (especially without a desktop UPS). Sudden power outages commonly leave behind stale `.git/index.lock` files, 0-byte corrupted objects in `.git/objects/`, truncated `package.json` / `tsconfig.json` files, half-written refactors, and lost AI session context.
+### Background & Context (Born in Venezuela)
+Coding with AI agents (**Google Antigravity**, **Claude Code**, **OpenAI Codex**, **Cursor**, **OpenCode**) from **Venezuela** comes with a very specific boss fight: sudden voltage dips (*bajones*) and unannounced **4-to-6-hour power outages** right in the middle of a refactor, database migration, or `npm install`—often on desktop mini-PCs without a UPS while only the router stays alive on a MiniUPS.
 
-All rules, skills, subagent prompts, and scripts are written in **concise English** for minimal token overhead and universal LLM compatibility, with **zero external runtime dependencies** (Python 3 standard library only).
+When the grid drops mid-turn, developers lose AI session context and face stale `.git/index.lock` files, 0-byte corrupted objects in `.git/objects/`, truncated `package.json` / `tsconfig.json` files, or half-finished multi-file edits. **Corpoelec Shield** was built out of that daily necessity and shared openly for fellow Venezuelan developers—and anyone else coding under unreliable electricity grids worldwide.
+
+> **Open Source Notice & Disclaimer**
+> - **Contributions & Corrections Welcome:** Released under the **MIT License**, this project is **100% open to corrections, bug reports, Issues, and Pull Requests** (new recovery checks, edge-case fixes on Windows/Linux/macOS, or adapters for additional AI IDEs).
+> - **Trademark Disclaimer:** *Corpoelec Shield* is an independent, community-driven open-source project. It is **not affiliated with, sponsored by, or endorsed by CORPOELEC (Corporación Eléctrica Nacional)**. Both the name and the retro 16/32-bit pixel-art lightning shield emblem are a playful cultural nod to Venezuelan developer life.
+
+---
 
 ### What's Inside
+
+All rules, skill instructions, subagent prompts, and scripts are written in **concise English** for minimal token overhead and universal LLM compatibility, with **zero external runtime dependencies** (Python 3 standard library only):
 
 - **`rules/corpoelec-shield-protocol.md`** (`trigger: always_on`, `< 2 KB`): Enforces atomic 1–3 file micro-batches, local crash-safe checkpoints in `.blackout/SESSION_STATE.md` (automatically ignored via `.git/info/exclude`, never polluting `.gitignore`), destructive-command guardrails, and post-outage triage routing.
 - **`skills/corpoelec-shield/`** (`/corpoelec-shield`): On-demand workflow supporting `recover`, `checkpoint`, and `handoff`, powered by `scripts/blackout_doctor.py` (read-only by default; checks live `git` processes before ever cleaning stale locks via `--clean-stale-locks`, validates `git fsck`, detects 0-byte objects/working files, checks JSON configs, and reads `.blackout/SESSION_STATE.md`).

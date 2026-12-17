@@ -4,7 +4,7 @@
   "displayName": "Corpoelec Shield",
   "version": "1.0.0",
   "description": "Power-outage resilience triad (always-on rule, deterministic blackout doctor skill, and hybrid flash guardian subagent) for coding under unstable grids.",
-  "logo": "assets/logo.svg",
+  "logo": "assets/logo.png",
   "suggestedPrompts": [
     "Run /corpoelec-shield recover to inspect this repo after a power cut",
     "Create an atomic checkpoint before this refactor using /corpoelec-shield checkpoint",
