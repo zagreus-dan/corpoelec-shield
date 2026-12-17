@@ -30,7 +30,7 @@ Muchos devs venezolanos trabajamos en **PCs o mini PCs de escritorio o equipos s
 
 ---
 
-### ¿Cómo funciona esta "rifuerza"?
+### ¿Cómo funciona esta "trifuerza"?
 
 Toda la lógica interna, reglas, prompts y scripts están escritos en **inglés conciso** (para minimizar consumo de tokens y maximizar la compatibilidad con cualquier LLM), con **0 dependencias externas** (solo Python 3 estándar):
 
