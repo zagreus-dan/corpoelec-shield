@@ -15,9 +15,9 @@
 ## 🇻🇪 Español
 
 ### Contexto: ¿Por qué existe este proyecto?
-Si desarrollas software desde **Venezuela**, conoces demasiado bien el escenario: estás en pleno *flow* trabajando con un agente de IA (**Google Antigravity**, **Claude Code**, **OpenAI Codex**, **Cursor** u **OpenCode**), el agente está editando varios archivos o ejecutando una migración, y de golpe llega un **bajón de voltaje** o un **corte eléctrico imprevisto de 4 a 6 horas**.
+Si desarrollas software desde **Venezuela**, conoces demasiado bien el escenario: estás en pleno *flow* trabajando con un agente de IA ya sea **Google Antigravity**, **Claude Code** (Si no te han baneado todavia_, **OpenAI Codex**, **Cursor** u **OpenCode**, el agente está editando varios archivos o ejecutando una migración, y de golpe llega un **bajón de voltaje** o un **corte eléctrico imprevisto de 4 a 6 horas**.
 
-Muchos desarrolladores venezolanos trabajamos en **mini PCs de escritorio o equipos sin UPS** (manteniendo solo el router/internet vivo con un MiniUPS para poder seguir leyendo o estudiando desde el teléfono o la tablet). Cuando la electricidad se va sin avisar en medio de una sesión agéntica, pasan tres cosas:
+Muchos devs venezolanos trabajamos en **PCs o mini PCs de escritorio o equipos sin UPS** (manteniendo solo el router/internet vivo con un MiniUPS). Cuando la electricidad se va sin avisar como es común en medio de una sesión agéntica, pasan tres cosas:
 1. **Pérdida total de contexto:** al volver la luz, la sesión anterior murió y terminas quemando tokens y tiempo tratando de reconstruir en qué archivo ibas.
 2. **Corrupción silenciosa de Git y del proyecto:** archivos `.git/index.lock` huérfanos, objetos truncados a 0 bytes dentro de `.git/objects/`, `package.json` vacíos o `node_modules/.staging` rotos a mitad de un `npm install`.
 3. **Refactors gigantes a medias:** el agente modificó 12 archivos sin hacer un solo checkpoint y al encender el equipo nada compila.
@@ -30,7 +30,7 @@ Muchos desarrolladores venezolanos trabajamos en **mini PCs de escritorio o equi
 
 ---
 
-### ¿Cómo funciona la tríada?
+### ¿Cómo funciona esta "rifuerza"?
 
 Toda la lógica interna, reglas, prompts y scripts están escritos en **inglés conciso** (para minimizar consumo de tokens y maximizar la compatibilidad con cualquier LLM), con **0 dependencias externas** (solo Python 3 estándar):
 
@@ -46,7 +46,7 @@ flowchart TD
     B -->|Racionamiento programado| H["/corpoelec-shield handoff<br/>Cierre limpio + push remoto"]
 ```
 
-### Componentes de la tríada
+### Componentes de la trifuerza
 
 | Pieza | Archivo | Rol |
 | :--- | :--- | :--- |
@@ -131,7 +131,7 @@ El mismo instalador detecta y configura la ruta estándar de cada herramienta (s
 ## 🇬🇧 English
 
 ### Background & Context (Born in Venezuela)
-Coding with AI agents (**Google Antigravity**, **Claude Code**, **OpenAI Codex**, **Cursor**, **OpenCode**) from **Venezuela** comes with a very specific boss fight: sudden voltage dips (*bajones*) and unannounced **4-to-6-hour power outages** right in the middle of a refactor, database migration, or `npm install`—often on desktop mini-PCs without a UPS while only the router stays alive on a MiniUPS.
+Coding with AI agents like **Google Antigravity**, **Claude Code** (if you're not banned yet), **OpenAI Codex**, **Cursor**, **OpenCode** from **Venezuela** comes with a very specific boss fight: sudden voltage dips (*bajones*) and unannounced **4-to-6-hour power outages** right in the middle of a refactor, database migration, or `npm install`—often on desktop mini-PCs without a UPS while only the router stays alive on a MiniUPS.
 
 When the grid drops mid-turn, developers lose AI session context and face stale `.git/index.lock` files, 0-byte corrupted objects in `.git/objects/`, truncated `package.json` / `tsconfig.json` files, or half-finished multi-file edits. **Corpoelec Shield** was built out of that daily necessity and shared openly for fellow Venezuelan developers—and anyone else coding under unreliable electricity grids worldwide.
 
