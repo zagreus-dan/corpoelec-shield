@@ -1,6 +1,6 @@
 {
   "name": "corpoelec-shield",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Power-outage resilience triad (always-on protocol, deterministic blackout doctor skill, and hybrid recovery subagent) for unstable power grids.",
   "author": {
     "name": "zagreus-dan",

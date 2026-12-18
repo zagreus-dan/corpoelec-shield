@@ -45,6 +45,17 @@ CRITICAL_JSON_FILES = (
     ".claude-plugin/plugin.json",
 )
 
+INTENTIONALLY_EMPTY_FILENAMES = frozenset({
+    "__init__.py",
+    ".gitkeep",
+    ".keep",
+    ".nojekyll",
+    "py.typed",
+})
+
+HEX_DIR_RE = re.compile(r"^[0-9a-fA-F]{2}$")
+PACK_ARTIFACT_SUFFIXES = (".pack", ".idx", ".rev", ".bitmap", ".mtimes")
+
 INTERRUPTED_GIT_MARKERS = (
     ("MERGE_HEAD", "Interrupted git merge detected (.git/MERGE_HEAD)"),
     ("REBASE_HEAD", "Interrupted git rebase detected (.git/REBASE_HEAD)"),
@@ -55,18 +66,27 @@ INTERRUPTED_GIT_MARKERS = (
 )
 
 
-def run_cmd(args: list[str], cwd: Path | None = None, timeout: int = 20) -> tuple[int, str, str]:
+def run_cmd_status(args: list[str], cwd: Path | None = None, timeout: int = 20) -> tuple[int, str, str, bool]:
     try:
         res = subprocess.run(
             args,
             cwd=str(cwd) if cwd else None,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
         )
-        return res.returncode, res.stdout.strip(), res.stderr.strip()
+        return res.returncode, res.stdout.strip(), res.stderr.strip(), False
+    except subprocess.TimeoutExpired:
+        return 1, "", f"Command timed out after {timeout}s", True
     except Exception as exc:
-        return 1, "", str(exc)
+        return 1, "", str(exc), False
+
+
+def run_cmd(args: list[str], cwd: Path | None = None, timeout: int = 20) -> tuple[int, str, str]:
+    rc, out, err, _ = run_cmd_status(args, cwd=cwd, timeout=timeout)
+    return rc, out, err
 
 
 def resolve_git_dir(repo: Path) -> Path | None:
@@ -159,25 +179,110 @@ def find_zero_byte_git_objects(git_dir: Path) -> list[Path]:
     broken: list[Path] = []
     if not objects_dir.is_dir():
         return broken
-    for root, dirs, files in os.walk(objects_dir):
-        # Skip info/ directory
-        dirs[:] = [d for d in dirs if d != "info"]
-        for fname in files:
-            fpath = Path(root) / fname
-            try:
-                if fpath.stat().st_size == 0:
-                    broken.append(fpath)
-            except OSError:
-                continue
+    for entry in objects_dir.iterdir():
+        if not entry.is_dir():
+            continue
+        if HEX_DIR_RE.match(entry.name):
+            for fpath in entry.iterdir():
+                if fpath.is_file():
+                    try:
+                        if fpath.stat().st_size == 0:
+                            broken.append(fpath)
+                    except OSError:
+                        continue
+        elif entry.name == "pack":
+            for fpath in entry.iterdir():
+                # Skip .keep files (legitimately 0 bytes to pin packs during git gc/repack)
+                if fpath.is_file() and fpath.suffix in PACK_ARTIFACT_SUFFIXES:
+                    try:
+                        if fpath.stat().st_size == 0:
+                            broken.append(fpath)
+                    except OSError:
+                        continue
     return sorted(broken)
 
 
 def strip_jsonc_comments(raw: str) -> str:
-    """Minimal JSONC sanitizer for tsconfig.json / jsconfig.json validation."""
-    no_block = re.sub(r"/\*.*?\*/", "", raw, flags=re.S)
-    no_line = re.sub(r"(?m)^\s*//.*$", "", no_block)
-    no_trailing = re.sub(r",(\s*[}\]])", r"\1", no_line)
-    return no_trailing
+    """String-aware JSONC sanitizer for tsconfig.json / jsconfig.json validation."""
+    out: list[str] = []
+    i = 0
+    n = len(raw)
+    in_string = False
+
+    while i < n:
+        ch = raw[i]
+        if in_string:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(raw[i + 1])
+                i += 2
+                continue
+            if ch == '"':
+                in_string = False
+            i += 1
+            continue
+
+        if ch == '"':
+            in_string = True
+            out.append(ch)
+            i += 1
+        elif ch == "/" and i + 1 < n and raw[i + 1] == "/":
+            i += 2
+            while i < n and raw[i] not in ("\r", "\n"):
+                i += 1
+        elif ch == "/" and i + 1 < n and raw[i + 1] == "*":
+            i += 2
+            while i + 1 < n and not (raw[i] == "*" and raw[i + 1] == "/"):
+                i += 1
+            i = i + 2 if i + 1 < n else n
+        else:
+            out.append(ch)
+            i += 1
+
+    # Remove trailing commas outside string literals before } or ]
+    cleaned = "".join(out)
+    result: list[str] = []
+    in_string = False
+    i = 0
+    m = len(cleaned)
+    while i < m:
+        ch = cleaned[i]
+        if in_string:
+            result.append(ch)
+            if ch == "\\" and i + 1 < m:
+                result.append(cleaned[i + 1])
+                i += 2
+                continue
+            if ch == '"':
+                in_string = False
+            i += 1
+            continue
+        if ch == '"':
+            in_string = True
+            result.append(ch)
+            i += 1
+        elif ch == ",":
+            j = i + 1
+            while j < m and cleaned[j] in " \t\r\n":
+                j += 1
+            if j < m and cleaned[j] in ("}", "]"):
+                i += 1
+                continue
+            result.append(ch)
+            i += 1
+        else:
+            result.append(ch)
+            i += 1
+
+    return "".join(result)
+
+
+def _extract_section_body(text: str, heading_pattern: str) -> str | None:
+    m = re.search(rf"^##\s+{heading_pattern}[^\n]*\n(.*?)(?=^##\s+|\Z)", text, re.I | re.M | re.S)
+    if not m:
+        return None
+    lines = [ln.strip() for ln in m.group(1).strip().splitlines() if ln.strip()]
+    return " ".join(lines) if lines else None
 
 
 def parse_session_state(state_path: Path) -> dict[str, Any]:
@@ -190,26 +295,25 @@ def parse_session_state(state_path: Path) -> dict[str, Any]:
         m = re.search(rf"\*\*{field}:\*\*\s*`?([^`\n<]+)`?", text, re.I)
         if m:
             info[key] = m.group(1).strip()
-    m_goal = re.search(r"##\s+Goal\s*\n+([^\n#]+)", text, re.I)
-    if m_goal:
-        info["goal"] = m_goal.group(1).strip()
-    m_next = re.search(r"##\s+Exact Next Step[^\n]*\n+([^\n#]+)", text, re.I)
-    if m_next:
-        info["next_step"] = m_next.group(1).strip()
+    info["goal"] = _extract_section_body(text, r"Goal")
+    info["next_step"] = _extract_section_body(text, r"Exact Next Step")
     return info
 
 
-def init_session_state(repo: Path, git_dir: Path | None) -> Path:
+def init_session_state(repo: Path, git_dir: Path | None) -> tuple[Path, bool]:
     ensure_blackout_excluded(git_dir)
     state_path = repo / ".blackout" / "SESSION_STATE.md"
     if state_path.exists():
-        return state_path
+        return state_path, False
     branch = "(no-git)"
     last_commit = "(none)"
     if git_dir:
         rc_b, out_b, _ = run_cmd(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=repo)
         if rc_b == 0 and out_b:
             branch = out_b
+        else:
+            rc_sb, out_sb, _ = run_cmd(["git", "symbolic-ref", "--short", "HEAD"], cwd=repo)
+            branch = out_sb if (rc_sb == 0 and out_sb) else "(unborn)"
         rc_c, out_c, _ = run_cmd(["git", "log", "-1", "--oneline"], cwd=repo)
         if rc_c == 0 and out_c:
             last_commit = out_c
@@ -230,10 +334,47 @@ def init_session_state(repo: Path, git_dir: Path | None) -> Path:
         "1. Record the exact next file, line, or command before editing.\n"
     )
     atomic_write_text(state_path, content)
-    return state_path
+    return state_path, True
 
 
-def audit_workspace(repo: Path) -> dict[str, Any]:
+def _tracked_blob_was_nonzero(repo: Path, rel_file: str, orig_file: str) -> bool:
+    """Return True if rel_file (or its rename source) had >0 bytes in HEAD or the Git index."""
+    for spec in (f"HEAD:{orig_file}", f":{rel_file}"):
+        rc, out, _ = run_cmd(["git", "cat-file", "-s", spec], cwd=repo, timeout=5)
+        if rc == 0 and out.strip().isdigit() and int(out.strip()) > 0:
+            return True
+    return False
+
+
+def _parse_porcelain_z(raw_stdout: str) -> list[tuple[str, str, str]]:
+    entries: list[tuple[str, str, str]] = []
+    tokens = raw_stdout.split("\0")
+    idx = 0
+    while idx < len(tokens):
+        tok = tokens[idx]
+        if len(tok) < 4:
+            idx += 1
+            continue
+        status_xy = tok[:2]
+        rel_file = tok[3:]
+        orig_file = rel_file
+        if ("R" in status_xy or "C" in status_xy) and idx + 1 < len(tokens):
+            # In -z format, rename/copy outputs: XY <new_path>\0<old_path>\0
+            orig_file = tokens[idx + 1] or rel_file
+            idx += 2
+        else:
+            idx += 1
+        entries.append((status_xy, rel_file, orig_file))
+    return entries
+
+
+def audit_workspace(
+    repo: Path,
+    *,
+    skip_fsck: bool = False,
+    fsck_timeout: int = 30,
+    just_initialized_state: bool = False,
+) -> dict[str, Any]:
     findings: list[dict[str, Any]] = []
     git_dir = resolve_git_dir(repo)
     git_running = is_git_process_running()
@@ -244,6 +385,9 @@ def audit_workspace(repo: Path) -> dict[str, Any]:
         rc_b, out_b, _ = run_cmd(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=repo)
         if rc_b == 0 and out_b:
             current_branch = out_b
+        else:
+            rc_sb, out_sb, _ = run_cmd(["git", "symbolic-ref", "--short", "HEAD"], cwd=repo)
+            current_branch = out_sb if (rc_sb == 0 and out_sb) else "(unborn)"
 
         # 1. Stale Git lock files
         locks = find_git_locks(git_dir)
@@ -268,10 +412,11 @@ def audit_workspace(repo: Path) -> dict[str, Any]:
         for marker, msg in INTERRUPTED_GIT_MARKERS:
             cand = git_dir / marker
             if cand.exists():
+                rel_marker = cand.relative_to(repo).as_posix() if repo in cand.parents else str(cand)
                 findings.append({
                     "severity": "HIGH",
                     "code": f"GIT_INTERRUPTED_{marker.upper().replace('-', '_')}",
-                    "path": f".git/{marker}",
+                    "path": rel_marker,
                     "message": msg,
                 })
 
@@ -287,10 +432,21 @@ def audit_workspace(repo: Path) -> dict[str, Any]:
             })
 
         # 4. git fsck integrity check (only if no lock prevents it)
-        if not locks:
-            rc_fsck, out_fsck, err_fsck = run_cmd(["git", "fsck", "--no-dangling", "--no-progress"], cwd=repo, timeout=30)
-            combined_fsck = "\n".join(x for x in (out_fsck, err_fsck) if x).strip()
-            if rc_fsck != 0:
+        if not locks and not skip_fsck:
+            rc_fsck, out_fsck, err_fsck, timed_out = run_cmd_status(
+                ["git", "fsck", "--no-dangling", "--no-progress"],
+                cwd=repo,
+                timeout=fsck_timeout,
+            )
+            if timed_out:
+                findings.append({
+                    "severity": "MEDIUM",
+                    "code": "GIT_FSCK_TIMEOUT",
+                    "path": ".git",
+                    "message": f"git fsck timed out after {fsck_timeout}s on this repository; re-run with --fsck-timeout or --skip-fsck.",
+                })
+            elif rc_fsck != 0:
+                combined_fsck = "\n".join(x for x in (out_fsck, err_fsck) if x).strip()
                 findings.append({
                     "severity": "CRITICAL",
                     "code": "GIT_FSCK_FAILED",
@@ -298,39 +454,40 @@ def audit_workspace(repo: Path) -> dict[str, Any]:
                     "message": f"git fsck reported repository corruption: {combined_fsck[:240]}",
                 })
 
-        # 5. Working tree status + 0-byte modified files (preserve leading spaces from porcelain format)
+        # 5. Working tree status + 0-byte modified files (NUL-delimited to handle spaces/UTF-8)
         try:
             st_res = subprocess.run(
-                ["git", "status", "--porcelain"],
+                ["git", "-c", "core.quotePath=false", "status", "--porcelain=v1", "-z"],
                 cwd=str(repo),
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 timeout=15,
             )
-            rc_st, out_st = st_res.returncode, st_res.stdout.rstrip("\r\n")
+            rc_st, out_st = st_res.returncode, st_res.stdout
         except Exception:
             rc_st, out_st = 1, ""
         if rc_st == 0 and out_st:
-            for line in out_st.splitlines():
-                if len(line) < 4:
-                    continue
-                status_xy = line[:2]
-                rel_file = line[3:].strip().strip('"')
-                if " -> " in rel_file:
-                    rel_file = rel_file.split(" -> ", 1)[1].strip().strip('"')
+            for status_xy, rel_file, orig_file in _parse_porcelain_z(out_st):
                 modified_files.append(f"{status_xy} {rel_file}")
                 fpath = repo / rel_file
-                if "D" not in status_xy and fpath.is_file():
-                    try:
-                        if fpath.stat().st_size == 0:
-                            findings.append({
-                                "severity": "CRITICAL",
-                                "code": "WORKTREE_ZERO_BYTE_FILE",
-                                "path": rel_file,
-                                "message": "Modified or newly written file is truncated to 0 bytes (possible crash mid-write).",
-                            })
-                    except OSError:
-                        pass
+                if "D" in status_xy or fpath.is_symlink() or not fpath.is_file():
+                    continue
+                if fpath.name in INTENTIONALLY_EMPTY_FILENAMES:
+                    continue
+                try:
+                    if fpath.stat().st_size != 0:
+                        continue
+                except OSError:
+                    continue
+                if status_xy != "??" and _tracked_blob_was_nonzero(repo, rel_file, orig_file):
+                    findings.append({
+                        "severity": "CRITICAL",
+                        "code": "WORKTREE_ZERO_BYTE_FILE",
+                        "path": rel_file,
+                        "message": "Tracked file is now truncated to 0 bytes (previously non-empty in HEAD/index; possible crash mid-write).",
+                    })
 
         # 6. Check .blackout local exclusion
         if (repo / ".blackout").exists() and not is_blackout_excluded(repo, git_dir):
@@ -354,7 +511,7 @@ def audit_workspace(repo: Path) -> dict[str, Any]:
         if not jpath.is_file():
             continue
         try:
-            raw = jpath.read_text(encoding="utf-8")
+            raw = jpath.read_text(encoding="utf-8-sig")
             if not raw.strip():
                 findings.append({
                     "severity": "CRITICAL",
@@ -387,12 +544,12 @@ def audit_workspace(repo: Path) -> dict[str, Any]:
 
     # 9. Session state checkpoint inspection
     state_info = parse_session_state(repo / ".blackout" / "SESSION_STATE.md")
-    if state_info["exists"] and (state_info["status"] or "").upper() == "IN_PROGRESS":
+    if not just_initialized_state and state_info["exists"] and (state_info["status"] or "").upper() == "IN_PROGRESS":
         findings.append({
             "severity": "MEDIUM",
             "code": "SESSION_INTERRUPTED_STATE",
             "path": ".blackout/SESSION_STATE.md",
-            "message": "Previous session checkpoint is still marked IN_PROGRESS (likely interrupted by power cut or abrupt exit).",
+            "message": "Session checkpoint is marked IN_PROGRESS (active work or interrupted session — review exact_next_step before resuming).",
         })
 
     counts = Counter(f["severity"] for f in findings)
@@ -465,6 +622,8 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="Print machine-readable JSON output")
     parser.add_argument("--init-state", action="store_true", help="Ensure .blackout/ is excluded and create .blackout/SESSION_STATE.md atomically if absent")
     parser.add_argument("--clean-stale-locks", action="store_true", help="Remove stale .git/*.lock files ONLY if zero git processes are running")
+    parser.add_argument("--skip-fsck", action="store_true", help="Skip git fsck (useful on very large repositories)")
+    parser.add_argument("--fsck-timeout", type=int, default=30, help="Timeout in seconds for git fsck (default: 30)")
     args = parser.parse_args()
 
     repo = Path(args.repo_path).resolve()
@@ -474,8 +633,9 @@ def main() -> int:
 
     git_dir = resolve_git_dir(repo)
 
+    just_initialized = False
     if args.init_state:
-        state_file = init_session_state(repo, git_dir)
+        state_file, just_initialized = init_session_state(repo, git_dir)
         print(f"Initialized crash-safe checkpoint: {state_file}")
 
     if args.clean_stale_locks:
@@ -491,7 +651,12 @@ def main() -> int:
             removed.append(str(lock))
         print(f"Cleaned {len(removed)} stale Git lock file(s).")
 
-    report = audit_workspace(repo)
+    report = audit_workspace(
+        repo,
+        skip_fsck=args.skip_fsck,
+        fsck_timeout=max(1, args.fsck_timeout),
+        just_initialized_state=just_initialized,
+    )
     if args.json:
         print(json.dumps(report, indent=2, ensure_ascii=False))
     else:

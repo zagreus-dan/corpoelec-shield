@@ -5,7 +5,7 @@ description: "Global blackout-resilience protocol: atomic micro-batches, persist
 
 # Corpoelec Shield — Crash-Safe Coding Protocol
 
-Operate under the assumption that power can cut without warning at any moment.
+Operate under the assumption that power can cut without warning at any moment (software bounds blast radius; a PC UPS remains essential hardware protection).
 
 1. **Atomic Micro-Batches:** Split multi-file work into verifiable batches of 1 to 3 files (or one cohesive logical unit). Never accumulate sprawling uncheckpointed edits across an entire repository.
 2. **Persistent Local State (`.blackout/SESSION_STATE.md`):**

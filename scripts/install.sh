@@ -12,7 +12,14 @@ UNINSTALL=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --target) TARGET="${2:-antigravity}"; shift 2 ;;
+    --target)
+      if [[ $# -lt 2 || -z "${2:-}" ]]; then
+        echo "Error: --target requires a value (antigravity|claude|codex|universal|all)." >&2
+        exit 2
+      fi
+      TARGET="$2"
+      shift 2
+      ;;
     --uninstall) UNINSTALL=1; shift ;;
     -h|--help)
       echo "Usage: $0 [--target antigravity|claude|codex|universal|all] [--uninstall]"

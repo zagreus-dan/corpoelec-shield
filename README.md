@@ -24,6 +24,10 @@ Muchos devs venezolanos trabajamos en **PCs o mini PCs de escritorio o equipos s
 
 **Corpoelec Shield** nació exactamente para sobrevivir a esa realidad cotidiana y compartir una solución práctica con otros connacionales (y con cualquier desarrollador en Latinoamérica o el mundo que lidie con redes eléctricas inestables).
 
+> **Alcance real y recomendación de hardware (UPS)**
+> - **Un software no sustituye a un UPS:** Si la electricidad se corta en seco mientras el sistema operativo o el agente está escribiendo en disco, **lo que no se haya guardado ni commiteado se va a perder**. Siempre que puedas, **la primera recomendación es conectar la PC a un UPS** (no solo el router a un MiniUPS).
+> - **Qué resuelve exactamente esta herramienta:** El protocolo de micro-lotes, checkpoints y `SESSION_STATE.md` existe para **forzar disciplina operativa** y **acotar el radio de daño**: si se va la luz (o el UPS se agota en un corte de 4–6 h), pierdes a lo sumo un lote pequeño de 1–3 archivos y tienes triaje determinista al encender el equipo.
+
 > **Aviso Open Source y Disclaimer**
 > - **Proyecto abierto a la comunidad:** Este repositorio se publica bajo licencia **MIT** y **queda completamente abierto a correcciones, sugerencias, Issues y Pull Requests** (mejoras al detector, soporte para más IDEs/agentes, casos borde en Windows/Linux/macOS o nuevas recetas de recuperación). Si te salvó un proyecto o encontraste un fallo, ¡contribuye sin pena!
 > - **Aclaratoria de marca:** *Corpoelec Shield* es una iniciativa independiente y comunitaria de código abierto. **No está afiliada, respaldada ni vinculada oficialmente con CORPOELEC (Corporación Eléctrica Nacional)**. Tanto el nombre como el emblema retro en *pixel art* son un guiño humorístico y cultural a la experiencia diaria de programar en Venezuela.
@@ -135,6 +139,10 @@ Coding with AI agents like **Google Antigravity**, **Claude Code** (if you're no
 
 When the grid drops mid-turn, developers lose AI session context and face stale `.git/index.lock` files, 0-byte corrupted objects in `.git/objects/`, truncated `package.json` / `tsconfig.json` files, or half-finished multi-file edits. **Corpoelec Shield** was built out of that daily necessity and shared openly for fellow Venezuelan developers—and anyone else coding under unreliable electricity grids worldwide.
 
+> **Honest Scope & Hardware Recommendation (UPS First)**
+> - **Software cannot replace a UPS:** If power cuts mid-write without battery backup, unsaved/unflushed buffers will be lost. **Using a UPS on your PC (not just a MiniUPS on the router) is always the #1 recommendation.**
+> - **What Corpoelec Shield actually provides:** Micro-batches, local `SESSION_STATE.md` checkpoints, and frequent `wip(checkpoint)` commits enforce **engineering discipline to bound the blast radius**—losing at most 1–3 files instead of an entire multi-file refactor—and give you deterministic post-blackout triage when power returns.
+
 > **Open Source Notice & Disclaimer**
 > - **Contributions & Corrections Welcome:** Released under the **MIT License**, this project is **100% open to corrections, bug reports, Issues, and Pull Requests** (new recovery checks, edge-case fixes on Windows/Linux/macOS, or adapters for additional AI IDEs).
 > - **Trademark Disclaimer:** *Corpoelec Shield* is an independent, community-driven open-source project. It is **not affiliated with, sponsored by, or endorsed by CORPOELEC (Corporación Eléctrica Nacional)**. Both the name and the retro 16/32-bit pixel-art lightning shield emblem are a playful cultural nod to Venezuelan developer life.
@@ -179,6 +187,7 @@ python3 skills/corpoelec-shield/scripts/blackout_doctor.py /path/to/your/repo
 python3 skills/corpoelec-shield/scripts/blackout_doctor.py /path/to/your/repo --json
 python3 skills/corpoelec-shield/scripts/blackout_doctor.py /path/to/your/repo --init-state
 python3 skills/corpoelec-shield/scripts/blackout_doctor.py /path/to/your/repo --clean-stale-locks
+python3 skills/corpoelec-shield/scripts/blackout_doctor.py /path/to/your/repo --skip-fsck   # large monorepos
 ```
 
 ### Running Tests

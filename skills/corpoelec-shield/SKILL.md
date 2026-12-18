@@ -12,7 +12,7 @@ license: MIT
 
 # Corpoelec Shield — Blackout-Resilient Workflow Skill
 
-This skill protects active coding sessions against sudden power loss, voltage brownouts, and scheduled electricity rationing across Windows, Linux, and macOS.
+This skill protects active coding sessions against sudden power loss, voltage brownouts, and scheduled electricity rationing across Windows, Linux, and macOS. It enforces micro-batch discipline to bound data loss when power fails (never a substitute for a hardware UPS on the PC) and provides deterministic post-outage triage.
 
 ## Hard Safety Rules
 

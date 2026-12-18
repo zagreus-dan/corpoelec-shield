@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "corpoelec-shield",
   "displayName": "Corpoelec Shield",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Power-outage resilience triad (always-on rule, deterministic blackout doctor skill, and hybrid flash guardian subagent) for coding under unstable grids.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
